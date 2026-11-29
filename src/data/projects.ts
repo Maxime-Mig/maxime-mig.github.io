@@ -24,7 +24,6 @@ import bsStock from '../assets/projects/boutique-skins/stock.png';
 import vcReparations from '../assets/projects/velocampus/reparations.png';
 import vcEtat from '../assets/projects/velocampus/etat.png';
 import pvOndes from '../assets/projects/pauvocodeur/formes-onde.png';
-import fpFinance from '../assets/projects/fortiche-production/finance.png';
 
 export type Category = 'jeu' | 'web' | 'donnees' | 'devops' | 'audio';
 
@@ -404,76 +403,6 @@ export const projects: Project[] = [
     },
   },
   {
-    slug: 'vehicule-autonome',
-    hue: 'lilas',
-    objet: 'bras-robot',
-    title: 'Véhicule autonome',
-    kind: 'Projet universitaire, 3e année',
-    categories: ['devops'],
-    featured: false,
-    period: 'Depuis octobre 2026',
-    setting: 'Projet universitaire de 3e année, en cours',
-    team: 'En équipe',
-    tagline: 'Une voiture miniature qui suit un parcours toute seule, et les tests qui vérifient son comportement.',
-    summary:
-      'Projet d’équipe en cours autour d’une voiture miniature autonome. Pour l’instant, j’ai surtout travaillé sur les tests d’acceptation, écrits en français avec Cucumber.',
-    description: [
-      'Le projet porte sur une voiture miniature qui doit suivre un couloir de scotch blanc, respecter des feux à LED et s’arrêter devant un obstacle. Un serveur Java reçoit ses mesures, enregistre les sessions d’essai et transmet les consignes de l’opérateur.',
-      'Avant de passer sur la vraie voiture, nous décrivons son comportement dans des scénarios écrits en français. Ils s’exécutent sur un modèle Java du véhicule. En octobre, les 36 tests passaient.',
-    ],
-    features: [
-      'Suivi du couloir, feux à LED, freinage d’urgence et surveillance de la batterie',
-      'Session d’essai en cinq étapes, de la préparation au bilan, avec des données figées à la fin',
-      'Deux chemins pour enregistrer les mesures : une API Node.js, ou MongoDB directement depuis Java',
-      'Mesures de vision (écart à la ligne, balises de chronométrage) rattachées à la session',
-      'Droits différents pour un observateur et un opérateur',
-    ],
-    role: {
-      intro: 'J’ai écrit 11 scénarios et le modèle Java qu’ils testent :',
-      items: [
-        'l’accès aux données, avec au moins un tiers des écritures par la voie directe ;',
-        'les mesures de vision, les sorties de ligne et la validation des tours ;',
-        'l’analyse d’une session par l’IA : score d’anomalie et vitesse conseillée ;',
-        'les droits de l’observateur et de l’opérateur.',
-      ],
-    },
-    stack: ['Java 17', 'Cucumber', 'JUnit 4', 'Maven', 'PicoContainer'],
-    challenges: [
-      {
-        problem: 'Tester le comportement de la voiture sans avoir la voiture.',
-        solution:
-          'Les scénarios tournent sur un modèle Java, avec des mesures de vitesse, de distance et de vision fournies par le test. Le matériel pourra être branché ensuite sans réécrire les scénarios.',
-      },
-      {
-        problem: 'Enregistrer les mesures par deux chemins différents sans compliquer le reste du serveur.',
-        solution:
-          'Les deux voies respectent la même interface, DataDriver. Un gestionnaire choisit laquelle utiliser et répartit les écritures. Pour les tests, les deux sont simulées en mémoire.',
-      },
-    ],
-    learned: [
-      'Écrire une règle dans une phrase que tout le monde peut lire, puis en faire un test.',
-      'Partager l’état d’un scénario entre plusieurs classes de test grâce à l’injection.',
-    ],
-    next: ['Passer du modèle à la vraie voiture et au vrai serveur.'],
-    technical: [
-      'Cucumber 7 avec les mots-clés français (Etant donné, Quand, Alors) et des plans de scénario pour les tableaux d’exemples.',
-      'Une classe MyWorld, injectée par PicoContainer, garde l’état du scénario en cours.',
-    ],
-    code: {
-      label: 'Un de mes scénarios : un observateur ne doit pas pouvoir commander la voiture.',
-      lang: 'gherkin',
-      content: [
-        '# language: fr',
-        'Scénario: Refus d\'envoi de consigne par un observateur non autorisé',
-        '  Etant donné qu\'un utilisateur consulte l\'interface avec le profil "OBSERVATEUR"',
-        '  Quand il tente d\'émettre la consigne "vitesse:15"',
-        '  Alors l\'action est refusée pour motif "NON_AUTORISE"',
-        '  Et la consigne n\'est pas transmise au véhicule',
-      ].join('\n'),
-    },
-    linkNote: 'Dépôt privé pendant le projet.',
-  },
-  {
     slug: 'boutique-skins',
     hue: 'soleil',
     title: 'Boutique de skins',
@@ -725,58 +654,6 @@ export const projects: Project[] = [
       },
       { src: '/audio/pauvocodeur-simpleovercrossecho.mp3', title: '5. Avec écho', text: 'La version finale, avec l’écho que j’ai écrit.' },
     ],
-  },
-  {
-    slug: 'fortiche-production',
-    hue: 'lilas',
-    title: 'Site Fortiche Production',
-    kind: 'Projet universitaire, 1re année',
-    categories: ['web'],
-    featured: false,
-    period: 'Septembre – octobre 2024',
-    setting: 'Premier projet universitaire de 1re année, à l’IUT Nord Franche-Comté',
-    team: 'Équipe de 4 étudiants',
-    tagline: 'Le premier projet du BUT : un site pour présenter un studio d’animation français.',
-    summary:
-      'Site de cinq pages en HTML et CSS pour présenter le studio d’animation Fortiche Production. J’ai fait la page Finance et les planches de style.',
-    description: [
-      'Il fallait présenter une entreprise française du numérique. Nous avons choisi Fortiche Production, le studio d’animation d’Arcane. Le site raconte son histoire, ses projets, son fonctionnement et ses résultats financiers.',
-      'C’était notre premier projet, dès la rentrée. Avant d’écrire du HTML, nous avons fait des questionnaires, un zoning et des planches de style.',
-    ],
-    features: [
-      'Cinq pages : accueil, histoire, projets, finance, à propos',
-      'Page Finance avec graphiques et tableaux de chiffres',
-      'Pages vérifiées avec le validateur du W3C',
-      'Éco-conception mesurée avec EcoIndex : note A (87 sur 100) pour la page Finance',
-    ],
-    role: {
-      intro: 'Mes parties :',
-      items: [
-        'la page Finance ;',
-        'les planches de style, et le zoning à deux ;',
-        'les questionnaires, à deux, et une partie du rapport.',
-      ],
-    },
-    stack: ['HTML', 'CSS', 'JavaScript'],
-    challenges: [
-      {
-        problem: 'Rendre des chiffres financiers lisibles.',
-        solution: 'J’ai séparé les chiffres en plusieurs tableaux par thème, et mis les trois plus importants dans des graphiques que l’on fait défiler.',
-      },
-    ],
-    learned: [
-      'Faire une maquette avant de coder.',
-      'Vérifier un site avec des outils extérieurs, pour le code comme pour son poids.',
-    ],
-    links: [
-      { label: 'Voir le site', href: 'https://timothesandt.github.io/SAE_Fortiche_Production/' },
-      { label: 'Dépôt GitHub', href: 'https://github.com/TimotheSandt/SAE_Fortiche_Production' },
-    ],
-    cover: {
-      src: fpFinance,
-      alt: 'Page Finance du site : courbe du chiffre d’affaires et tableau des performances de 2018 à 2022',
-      caption: 'La page Finance, que j’ai faite : des graphiques à faire défiler, puis les tableaux de chiffres.',
-    },
   },
 ];
 

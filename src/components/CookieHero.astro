@@ -7,8 +7,8 @@
 import { getImage } from 'astro:assets';
 import Objet from './Objet.astro';
 import cookieWhole from '../assets/cookie/cookie-ferme.webp';
-import cookieLeft from '../assets/cookie/cookie-casse-gauche.webp';
-import cookieRight from '../assets/cookie/cookie-casse-droite.webp';
+import cookieLeft from '../assets/cookie/cookie-brise-gauche.webp';
+import cookieRight from '../assets/cookie/cookie-brise-droite.webp';
 import { fortunes } from '../data/fortunes';
 import { fr } from '../lib/format';
 
@@ -132,18 +132,22 @@ const table = 67;
     });
 
     // Sur mobile, le cookie est sous le texte : on attend qu'il soit visible
-    // pour le casser, sinon l'animation se jouerait hors de l'écran.
+    // pour le casser, sinon l'animation se jouerait hors de l'écran. Si la page est déjà plus
+    // bas (rechargée en bas de l'accueil), le cookie est au-dessus de l'écran : il s'ouvre tout
+    // de suite, pour que le papier descende jusqu'à l'endroit où on se trouve.
     const whenVisible = () =>
-      new Promise<void>((resolve) => {
-        if (!('IntersectionObserver' in window)) return resolve();
+      new Promise<'visible' | 'passed'>((resolve) => {
+        if (!('IntersectionObserver' in window)) return resolve('visible');
         const observer = new IntersectionObserver(
           (entries) => {
-            if (entries.some((entry) => entry.isIntersecting)) {
+            const entry = entries[entries.length - 1];
+            const state = entry.intersectionRatio >= 0.6 ? 'visible' : entry.boundingClientRect.top < 0 ? 'passed' : null;
+            if (state) {
               observer.disconnect();
-              resolve();
+              resolve(state);
             }
           },
-          { threshold: 0.6 },
+          { threshold: [0, 0.6, 1] },
         );
         observer.observe(stage);
       });
@@ -157,7 +161,12 @@ const table = 67;
       busy = true;
       const images = [...hero.querySelectorAll('img')];
       await Promise.all(images.map((image) => image.decode().catch(() => undefined)));
-      await whenVisible();
+      if ((await whenVisible()) === 'passed') {
+        hero.classList.add('is-open', 'has-paper');
+        announceOpen();
+        busy = false;
+        return;
+      }
       await wait(250);
       await breakCookie();
       await wait(300);

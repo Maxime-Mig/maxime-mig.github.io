@@ -4,8 +4,8 @@ export type Level = 1 | 2 | 3;
 
 export const levelLabels: Record<Level, string> = {
   1: 'Notions',
-  2: 'Pratiqué en projet',
-  3: 'Maîtrisé',
+  2: 'Bonnes bases',
+  3: 'À l’aise',
 };
 
 export interface Skill {
@@ -32,7 +32,7 @@ export const skillGroups: SkillGroup[] = [
       {
         name: 'Godot 4 et GDScript',
         icon: 'godot',
-        level: 3,
+        level: 2,
         proof: 'Fortune Cookie : jeu complet en 3D, interface, sauvegardes, traductions.',
         projects: ['fortune-cookie'],
       },
@@ -170,7 +170,7 @@ export const skillGroups: SkillGroup[] = [
       {
         name: 'GitLab CI/CD',
         icon: 'gitlab',
-        level: 2,
+        level: 1,
         proof: 'En cours de 3e année : pipelines enfants, Package Registry, GitLab Pages et release sur tag.',
       },
       {
@@ -183,9 +183,9 @@ export const skillGroups: SkillGroup[] = [
       {
         name: 'Tests (JUnit 5, Cucumber, node:test)',
         icon: 'junit',
-        level: 2,
-        proof: 'Tests d’acceptation du véhicule autonome, tests unitaires de PuissanceX, et tests branchés sur une CI en cours de 3e année.',
-        projects: ['vehicule-autonome', 'puissancex'],
+        level: 1,
+        proof: 'Tests unitaires de PuissanceX, puis en cours de 3e année : tests d’acceptation d’un morpion avec Cucumber et tests branchés sur une CI.',
+        projects: ['puissancex'],
       },
       {
         name: 'Mesure de performance',
@@ -204,13 +204,13 @@ export const skillGroups: SkillGroup[] = [
         name: 'Java',
         icon: 'java',
         level: 2,
-        proof: 'Traitement du son et IA de Puissance 4 en 1re année, modèle et tests du véhicule autonome en 3e année.',
-        projects: ['pauvocodeur', 'puissancex', 'vehicule-autonome'],
+        proof: 'Traitement du son et IA de Puissance 4 en 1re année, tests d’acceptation avec Cucumber en 3e année.',
+        projects: ['pauvocodeur', 'puissancex'],
       },
       {
         name: 'Python',
         icon: 'python',
-        level: 2,
+        level: 3,
         proof: 'Flask en 1re année, puis scripts de migration, worker Celery et analyse de données en 3e année.',
         projects: ['boutique-skins', 'velocampus'],
       },
@@ -229,7 +229,7 @@ export const skillGroups: SkillGroup[] = [
       {
         name: 'C# et Unity',
         icon: 'csharp',
-        level: 1,
+        level: 2,
         proof: 'En cours de 2e année : TD Unity et un jeu multijoueur en réseau avec FishNet (monstres, points d’apparition, serveur dédié).',
       },
       {
