@@ -8,7 +8,6 @@ import fcSucces from '../assets/projects/fortune-cookie/succes.png';
 import ggReseaux from '../assets/projects/good-geek/page-reseaux.png';
 import ggAgenda from '../assets/projects/good-geek/page-agenda.png';
 import ggMaquettes from '../assets/projects/good-geek/maquette-resultat.png';
-import ggBooster from '../assets/projects/good-geek/editeur-booster.png';
 import btSalon from '../assets/projects/blindtest-generator/salon.png';
 import btAccueil from '../assets/projects/blindtest-generator/accueil.png';
 import btBuzzer from '../assets/projects/blindtest-generator/buzzer.png';
@@ -55,13 +54,15 @@ export const categoryLabels: Record<Category, string> = {
 
 /**
  * Image d'un projet. Sur la page, les images sont numérotées dans l'ordre
- * (couverture, captures, documents). Dans les textes, [[id]] devient un lien « figure N ».
+ * (couverture, captures, figures commentées, documents). Dans les textes, [[id]] devient un lien « figure N ».
  */
 export interface Shot {
   id?: string;
   src: ImageMetadata;
   alt: string;
   caption: string;
+  /** Explications affichées juste sous la figure ; color reprend la couleur du cadre commenté. */
+  notes?: { color?: string; text: string }[];
 }
 
 export interface Track {
@@ -101,6 +102,8 @@ export interface Project {
   /** Objet du jeu montré à la place de la capture (src/assets/objets). */
   objet?: string;
   gallery?: Shot[];
+  /** Figures en grand, chacune avec ses notes collées dessous. */
+  commented?: Shot[];
   /** Schémas, modèles de données, études : ce qui a servi à construire le projet. */
   documents?: Shot[];
   tracks?: Track[];
@@ -233,15 +236,15 @@ export const projects: Project[] = [
     summary:
       'Pendant mon stage, j\'ai créé seul le site d\'actualités d\'une boutique de pop culture, sur WordPress. Il signale même quand la boutique est en live sur Twitch ou YouTube.',
     description: [
-      'Good Geek vend des figurines, des cartes à collectionner, des mangas et des produits d\'occasion. La boutique avait déjà un site pour vendre en ligne. Il lui manquait un endroit pour annoncer ses événements, publier ses actualités et ses vidéos, et renvoyer vers ses réseaux.',
-      'Ma mission de départ portait sur le site de vente. Ses fichiers ne se transféraient pas correctement, alors l\'équipe a changé de plan : un nouveau site, avec un thème WordPress que j\'ai écrit de zéro ([[poste]]). La première réunion s\'est faite dans une ambiance détendue, surtout pour m\'expliquer ce qu\'on attendait de moi.',
+      'Good Geek vend des figurines, des cartes à collectionner, des mangas, des produits d\'occasion, et d\'autre produit pop culture / culture geek. La boutique avait déjà un site pour vendre en ligne. Il lui manquait un endroit pour annoncer ses événements, publier ses actualités et ses vidéos, et renvoyer vers ses réseaux.',
+      'Ma mission de départ portait sur le site de vente. Ses fichiers ne se transféraient pas correctement, alors l\'équipe a changé de plan : un nouveau site, avec un thème WordPress que j\'ai écrit de zéro ([[poste]]).',
       'J\'ai d\'abord dessiné les maquettes à partir de ce que l\'équipe attendait ([[maquettes]]). Je les ai ensuite intégrées page par page, en montrant où j\'en étais pour faire valider chaque étape ([[validation]]).',
     ],
     features: [
       'Pages d\'accueil, d\'actualités, d\'agenda, de vidéos et de réseaux',
       'Un voyant « en direct » dans l\'en-tête quand la boutique streame sur Twitch ou YouTube ([[reseaux]])',
       'Des boosters à ouvrir sur l\'accueil, comme un paquet de cartes, pour découvrir des articles',
-      'Un éditeur de boosters dans l\'administration, avec aperçu en direct ([[booster]])',
+      'Un éditeur de boosters dans l\'administration, avec aperçu en direct',
       'Un agenda en frise, où chaque événement ressemble à un billet ([[agenda]])',
       'Des champs à remplir pour que l\'équipe change ses pages sans toucher au code',
       'Un affichage qui s\'adapte du téléphone au grand écran',
@@ -250,17 +253,17 @@ export const projects: Project[] = [
       intro: 'J\'étais le seul développeur du site, de la première réunion aux dernières corrections. J\'ai :',
       items: [
         'découpé les demandes de l\'équipe en tâches, rangées par priorité',
-        'fait les maquettes, puis repris ce qui ne convenait pas',
-        'écrit le thème en PHP, CSS et JavaScript, avec ses réglages dans l\'administration',
-        'branché le site sur Twitch et YouTube',
-        'présenté l\'avancement à l\'équipe et fait les corrections demandées',
+        'fait les maquettes, puis repris ce qui ne convenait pas ([[maquettes]])',
+        'écrit le thème en PHP, CSS et JavaScript, avec ses réglages dans l\'administration ([[poste]])',
+        'relié le site sur Twitch et YouTube ([[schema-live]])',
+        'présenté l\'avancement à l\'équipe et fait les corrections demandées ([[validation]])',
       ],
     },
     stack: ['WordPress', 'PHP', 'JavaScript', 'CSS', 'API Twitch', 'API YouTube Data', 'XAMPP'],
     challenges: [
       {
         title: 'La page multimédia',
-        text: 'Elle devait mélanger des vidéos, des images et des articles qui n\'ont pas du tout le même format. J\'ai fixé des règles de placement selon la catégorie de chaque contenu et ce qu\'il a sous la main (une image, un extrait). Quand il manque quelque chose, un affichage de secours prend le relais.',
+        text: 'Elle devait mélanger des vidéos, des images et des articles qui n\'ont pas du tout le même format (vidéo, image, article, ...). J\'ai fixé des règles de placement selon la catégorie de chaque contenu et ce qu\'il a sous la main (une image, un extrait). Quand il manque quelque chose, un affichage de secours prend le relais.',
       },
       {
         title: 'Le voyant de live',
@@ -268,7 +271,7 @@ export const projects: Project[] = [
       },
       {
         title: 'Découvrir WordPress en même temps',
-        text: 'Je n\'avais jamais touché à WordPress avant le stage. J\'ai commencé par les pages les plus simples pour comprendre les modèles de page. Avec le recul, j\'aurais dû essayer plus tôt les parties dont je n\'étais pas sûr.',
+        text: 'Je n\'avais jamais touché à WordPress avant le stage. J\'ai commencé par les pages les plus simples pour comprendre les modèles de page. Avec le recul, j\'aurais dû essayer plus tôt les parties plus importante et complexe.',
       },
     ],
     technical: [
@@ -284,44 +287,108 @@ export const projects: Project[] = [
       alt: 'Page Réseaux du site Good Geek avec l\'indicateur de live « hors ligne » dans l\'en-tête',
       caption: 'La page Réseaux. En haut à droite, le voyant de live indique « hors ligne ».',
     },
-    gallery: [
+    commented: [
       {
         id: 'maquettes',
         src: ggMaquettes,
         alt: 'Comparaison entre mes maquettes et les pages développées pour les pages Réseaux et Agenda',
-        caption: 'Mes maquettes à gauche, les pages finies à droite. La structure n\'a pas bougé, les contenus se sont précisés.',
+        caption: 'Mes maquettes face aux pages développées, pour les pages Réseaux et Agenda.',
+        notes: [
+          {
+            color: '#a349a4',
+            text: 'Les **traits violets** découpent la figure : la maquette à gauche, le résultat à droite, et une ligne par page.',
+          },
+          {
+            text: 'La structure n\'a pas bougé : même en-tête, même bandeau de titre, mêmes cartes de réseaux et même frise pour l\'agenda.',
+          },
+          {
+            text: 'Les contenus se sont précisés. Les « Description » de la maquette sont devenues de vrais textes, et les logos en couleur des icônes jaunes, aux couleurs de Good Geek.',
+          },
+          {
+            text: 'Dans l\'agenda, la case image de chaque événement a laissé la place à un talon avec la date, comme sur un billet ([[agenda]]). Le mot « LIVE » de l\'en-tête est devenu le voyant de live.',
+          },
+        ],
       },
       {
         id: 'agenda',
         src: ggAgenda,
         alt: 'Page Agenda du site Good Geek : frise verticale d\'événements présentés comme des billets',
         caption: 'L\'agenda : chaque événement est présenté comme un billet.',
-      },
-      {
-        id: 'booster',
-        src: ggBooster,
-        alt: 'Éditeur de booster dans l\'administration WordPress : tableau des calques, réglages et aperçu',
-        caption: 'L\'éditeur de boosters. On règle chaque calque dans le tableau et l\'aperçu suit.',
+        notes: [
+          {
+            text: 'La partie noire donne le titre, un résumé, le lieu, et deux boutons : ajouter l\'événement à son agenda ou lire l\'article.',
+          },
+          {
+            text: 'Le talon jaune donne le jour, puis l\'heure de début et de fin. Les billets alternent de chaque côté de la frise, dans l\'ordre des dates.',
+          },
+          {
+            text: 'Chaque événement se remplit dans l\'administration, avec des champs prévus pour : l\'équipe n\'a pas besoin de toucher au code.',
+          },
+        ],
       },
       {
         id: 'poste',
         src: ggEnvironnement,
         alt: 'Tableau de bord WordPress, panneau XAMPP avec Apache et MySQL lancés, et fichiers du thème dans VS Code',
-        caption: 'Mon poste pendant le stage. Le site tournait en local avec XAMPP ; à droite, les fichiers du thème dans VS Code.',
+        caption: 'Mon poste pendant le stage, avec le tableau de bord WordPress en fond.',
+        notes: [
+          {
+            color: '#26e600',
+            text: '**Cadre vert** : XAMPP, avec Apache et MySQL lancés. Pendant tout le stage, le site tournait en local sur mon poste.',
+          },
+          {
+            color: '#e61b1b',
+            text: '**Cadre rouge** : les fichiers du thème dans VS Code. Le CSS et le JavaScript sont rangés dans `assets`, et chaque partie du site a son fichier PHP dans `inc` : `live-status.php` pour le voyant de live, `events.php` pour l\'agenda, `multimedia-page.php` pour la page multimédia.',
+          },
+        ],
       },
-    ],
-    documents: [
       {
         id: 'schema-live',
         src: ggSchemaLive,
         alt: 'Schéma : le site interroge les API YouTube et Twitch ; si un live est en cours il est mis en avant, sinon rien ne change',
-        caption: 'Mon schéma du voyant de live. Le site interroge YouTube et Twitch, et ne met le live en avant que si l\'un des deux répond oui.',
+        caption: 'Mon schéma du voyant de live, à lire de gauche à droite.',
+        notes: [
+          {
+            color: '#18b067',
+            text: '**Site** puis **Requête via API** : le site demande à YouTube et à Twitch si la boutique est en direct.',
+          },
+          {
+            color: '#fa843c',
+            text: '**YouTube** et **Twitch** sont interrogés chacun de leur côté, avec leurs propres identifiants.',
+          },
+          {
+            color: '#8558e6',
+            text: '**Réponse API** : les deux réponses n\'ont pas le même format, je les ramène à une seule réponse, oui ou non.',
+          },
+          {
+            color: '#4aabe0',
+            text: '**Si oui**, le live est mis en avant sur le site (boîte jaune). **Si non**, rien ne change et le voyant reste sur « hors ligne » ([[reseaux]]).',
+          },
+        ],
       },
       {
         id: 'validation',
         src: ggValidation,
         alt: 'Schéma du cycle de validation : version présentée, contrôle du résultat, modifications si ce n\'est pas conforme, puis validation',
-        caption: 'Comment une page était validée. Je la présentais, l\'équipe vérifiait le besoin, la navigation et le style, et je corrigeais jusqu\'à ce que ce soit bon.',
+        caption: 'Comment une page était validée avec l\'équipe.',
+        notes: [
+          {
+            color: '#2142d7',
+            text: '**Version présentée** : je montrais une page ou une fonctionnalité dès qu\'elle était assez avancée.',
+          },
+          {
+            color: '#ffcc00',
+            text: '**Contrôle du résultat** : pendant la présentation, l\'équipe regardait si le besoin était respecté, si les informations étaient faciles à trouver, si le style collait à Good Geek, si la navigation était claire et si les contenus se modifiaient dans WordPress.',
+          },
+          {
+            color: '#b541d6',
+            text: '**Résultat conforme ?** Si oui, la page était validée (cadre vert).',
+          },
+          {
+            color: '#d42a2a',
+            text: 'Si non, je corrigeais le style, le contenu ou le fonctionnement (cadre rouge), puis on refaisait une vérification (cadre gris), jusqu\'à la validation.',
+          },
+        ],
       },
     ],
   },
@@ -340,7 +407,7 @@ export const projects: Project[] = [
       'Application web d\'un événement médiéval, faite à cinq en sept mois. J\'y ai écrit les quiz, les statistiques et tout ce qui touche au compte.',
     description: [
       'Sur un événement médiéval, les visiteurs (on les appelle les aventuriers) doivent trouver les lieux, réserver des animations et acheter dans les échoppes. L\'application leur donne une carte, des quêtes et une boutique. Les prestataires y gèrent leurs produits et leurs événements, et les administrateurs gardent un œil sur le tout.',
-      'Nous étions cinq sur le même dépôt, chacun avec ses services. Le front est en Vue 3, l\'API en Express et TypeScript, avec Prisma et MySQL. J\'ai fait 108 commits en sept mois.',
+      'Nous étions cinq sur le même dépôt, chacun avec ses services. Le front est en Vue 3, l\'API en Express et TypeScript, avec Prisma et MySQL.',
     ],
     features: [
       'Carte des lieux et des événements, faite avec Leaflet ([[carte]])',

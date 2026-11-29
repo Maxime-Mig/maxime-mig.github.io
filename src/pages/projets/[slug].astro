@@ -29,12 +29,13 @@ interface Props {
 
 const { project, prev, next } = Astro.props;
 
-// Figures numérotées dans l'ordre de la page : couverture, captures, puis documents.
+// Figures numérotées dans l'ordre de la page : couverture, captures, figures commentées, puis documents.
 const coverNumber = project.cover ? 1 : 0;
 const galleryStart = coverNumber + 1;
-const documentsStart = galleryStart + (project.gallery?.length ?? 0);
+const commentedStart = galleryStart + (project.gallery?.length ?? 0);
+const documentsStart = commentedStart + (project.commented?.length ?? 0);
 const figureNumbers = new Map<string, number>();
-[project.cover, ...(project.gallery ?? []), ...(project.documents ?? [])]
+[project.cover, ...(project.gallery ?? []), ...(project.commented ?? []), ...(project.documents ?? [])]
   .filter((shot) => shot !== undefined)
   .forEach((shot, index) => shot.id && figureNumbers.set(shot.id, index + 1));
 
@@ -207,10 +208,19 @@ const jsonLd = [
         }
 
         {
+          project.commented && (
+            <section class="block" aria-labelledby="commented-title">
+              <h2 id="commented-title">Figures commentées</h2>
+              <Gallery shots={project.commented} dialog={!project.gallery} start={commentedStart} detailed format={text} />
+            </section>
+          )
+        }
+
+        {
           project.documents && (
             <section class="block" aria-labelledby="documents-title">
               <h2 id="documents-title">Documents de travail</h2>
-              <Gallery shots={project.documents} dialog={!project.gallery} start={documentsStart} />
+              <Gallery shots={project.documents} dialog={!project.gallery && !project.commented} start={documentsStart} />
             </section>
           )
         }
