@@ -29,6 +29,24 @@ interface Props {
 
 const { project, prev, next } = Astro.props;
 
+// Figures numérotées dans l'ordre de la page : couverture, captures, puis documents.
+const coverNumber = project.cover ? 1 : 0;
+const galleryStart = coverNumber + 1;
+const documentsStart = galleryStart + (project.gallery?.length ?? 0);
+const figureNumbers = new Map<string, number>();
+[project.cover, ...(project.gallery ?? []), ...(project.documents ?? [])]
+  .filter((shot) => shot !== undefined)
+  .forEach((shot, index) => shot.id && figureNumbers.set(shot.id, index + 1));
+
+/** Texte du projet en HTML : gras, typographie, et [[id]] changé en lien vers la figure. */
+const text = (value: string): string =>
+  rich(value).replace(/\[\[([a-z0-9-]+)\]\]/g, (_, id: string) => {
+    if (id === 'code') return '<a class="fig-ref" href="#code-title">l\'extrait de code</a>';
+    const number = figureNumbers.get(id);
+    if (!number) throw new Error(`Renvoi [[${id}]] sans image correspondante dans « ${project.slug} »`);
+    return `<a class="fig-ref" href="#fig-${number}">figure&nbsp;${number}</a>`;
+  });
+
 const url = new URL(`/projets/${project.slug}/`, profile.site).href;
 const jsonLd = [
   {
@@ -59,7 +77,7 @@ const jsonLd = [
     <header class:list={['project-hero', 'on-hue', { 'has-cover': project.cover }]}>
       <div class="container">
         <div>
-          <nav class="breadcrumbs" aria-label="Fil d’Ariane">
+          <nav class="breadcrumbs" aria-label="Fil d'Ariane">
             <ol>
               <li><a href="/">Accueil</a></li>
               <li><a href="/projets/">Projets</a></li>
@@ -81,7 +99,7 @@ const jsonLd = [
     <div class="container project-body">
       {
         project.cover && (
-          <figure class:list={['project-cover', { tall: project.cover.src.height > project.cover.src.width }]}>
+          <figure id="fig-1" class:list={['project-cover', { tall: project.cover.src.height > project.cover.src.width }]}>
             <Image
               src={project.cover.src}
               alt={project.cover.alt}
@@ -89,14 +107,16 @@ const jsonLd = [
               sizes="(min-width: 1260px) 1180px, 92vw"
               loading="eager"
             />
-            <figcaption>{fr(project.cover.caption)}</figcaption>
+            <figcaption>
+              <span class="fig-num">Figure 1.</span> {fr(project.cover.caption)}
+            </figcaption>
           </figure>
         )
       }
     <div class="project-layout">
       <section class="project-intro" aria-labelledby="brief-title">
         <h2 id="brief-title">Présentation</h2>
-        {project.description.map((paragraph) => <p set:html={rich(paragraph)} />)}
+        {project.description.map((paragraph) => <p set:html={text(paragraph)} />)}
       </section>
 
       <aside class="project-aside" aria-labelledby="sheet-title">
@@ -156,32 +176,41 @@ const jsonLd = [
           <h2 id="features-title">Fonctionnalités</h2>
           <ul class="list">
             {
-              project.features.map((feature) => (
-                <li>{fr(feature)}</li>
-              ))
+              project.features.map((feature) => <li set:html={text(feature)} />)
             }
           </ul>
         </section>
 
-        <section class="block" aria-labelledby="role-title">
-          <h2 id="role-title">Mon rôle</h2>
-          <p>{fr(project.role.intro)}</p>
-          {
-            project.role.items && (
-              <ul class="list">
-                {project.role.items.map((item) => (
-                  <li>{fr(item)}</li>
-                ))}
-              </ul>
-            )
-          }
-        </section>
+        {
+          project.role && (
+            <section class="block" aria-labelledby="role-title">
+              <h2 id="role-title">Ma part du travail</h2>
+              <p set:html={text(project.role.intro)} />
+              {project.role.items && (
+                <ul class="list">
+                  {project.role.items.map((item) => (
+                    <li set:html={text(item)} />
+                  ))}
+                </ul>
+              )}
+            </section>
+          )
+        }
 
         {
           project.gallery && (
             <section class="block" aria-labelledby="gallery-title">
-              <h2 id="gallery-title">Images</h2>
-              <Gallery shots={project.gallery} />
+              <h2 id="gallery-title">Captures</h2>
+              <Gallery shots={project.gallery} start={galleryStart} />
+            </section>
+          )
+        }
+
+        {
+          project.documents && (
+            <section class="block" aria-labelledby="documents-title">
+              <h2 id="documents-title">Documents de travail</h2>
+              <Gallery shots={project.documents} dialog={!project.gallery} start={documentsStart} />
             </section>
           )
         }
@@ -199,7 +228,7 @@ const jsonLd = [
                     </p>
                     <p class="track-text">{fr(track.text)}</p>
                     <audio controls preload="none" src={track.src} aria-labelledby={`track-${index}`}>
-                      <a href={track.src}>Écouter l’extrait (MP3)</a>
+                      <a href={track.src}>Écouter l'extrait (MP3)</a>
                     </audio>
                   </li>
                 ))}
@@ -209,28 +238,33 @@ const jsonLd = [
         }
 
         <section class="block" aria-labelledby="challenges-title">
-          <h2 id="challenges-title">Difficultés rencontrées</h2>
-          <dl class="challenges">
+          <h2 id="challenges-title">Difficultés</h2>
+          <div class="challenges">
             {
               project.challenges.map((challenge) => (
                 <div>
-                  <dt>{fr(challenge.problem)}</dt>
-                  <dd>{fr(challenge.solution)}</dd>
+                  <h3>{fr(challenge.title)}</h3>
+                  <p set:html={text(challenge.text)} />
                 </div>
               ))
             }
-          </dl>
+          </div>
         </section>
 
         {
-          project.learned && (
-            <section class="block" aria-labelledby="learned-title">
-              <h2 id="learned-title">Ce que j’ai appris</h2>
-              <ul class="list">
-                {project.learned.map((item) => (
-                  <li>{fr(item)}</li>
-                ))}
-              </ul>
+          project.code && (
+            <section class="block" aria-labelledby="code-title">
+              <h2 id="code-title">Un extrait du code</h2>
+              <p set:html={text(project.code.text)} />
+              <figure class="code-sample">
+                <figcaption class="code-file">
+                  <code>{project.code.file}</code>
+                  <a href={project.code.href} rel="noopener">
+                    Voir ces lignes sur GitHub<span class="visually-hidden"> (site externe)</span>
+                  </a>
+                </figcaption>
+                <Code code={project.code.content.trimEnd()} lang={project.code.lang} theme="github-dark-dimmed" />
+              </figure>
             </section>
           )
         }
@@ -238,10 +272,10 @@ const jsonLd = [
         {
           project.next && (
             <section class="block" aria-labelledby="next-title">
-              <h2 id="next-title">Suite du projet</h2>
+              <h2 id="next-title">Et ensuite</h2>
               <ul class="list">
                 {project.next.map((item) => (
-                  <li>{fr(item)}</li>
+                  <li set:html={text(item)} />
                 ))}
               </ul>
             </section>
@@ -249,22 +283,14 @@ const jsonLd = [
         }
 
         {
-          (project.technical || project.code) && (
+          project.technical && (
             <section class="block" aria-labelledby="tech-title">
               <h2 id="tech-title">Détails techniques</h2>
-              {project.technical && (
-                <ul class="list">
-                  {project.technical.map((item) => (
-                    <li>{fr(item)}</li>
-                  ))}
-                </ul>
-              )}
-              {project.code && (
-                <figure class="code-sample">
-                  <Code code={project.code.content} lang={project.code.lang} theme="github-dark-dimmed" />
-                  <figcaption>{fr(project.code.label)}</figcaption>
-                </figure>
-              )}
+              <ul class="list">
+                {project.technical.map((item) => (
+                  <li>{fr(item)}</li>
+                ))}
+              </ul>
             </section>
           )
         }
@@ -334,6 +360,12 @@ const jsonLd = [
 
   .project-cover {
     margin: calc(-1 * clamp(7rem, 20vw, 16rem)) 0 0;
+    scroll-margin-top: calc(var(--header-height) + 1rem);
+  }
+
+  .fig-num {
+    color: var(--ink);
+    font-weight: 700;
   }
 
   .project-cover :global(img) {
@@ -416,16 +448,36 @@ const jsonLd = [
     margin: 0;
   }
 
-  .challenges dt {
+  .challenges h3 {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 1.15rem;
     font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0;
   }
 
-  .challenges dd {
-    margin: 0.2rem 0 0;
+  .challenges p {
+    margin: 0.3rem 0 0;
   }
 
   .code-sample {
-    margin: 1.5rem 0 0;
+    margin: 1.25rem 0 0;
+  }
+
+  /* Nom du fichier au-dessus du bloc, et le lien vers les mêmes lignes sur GitHub. */
+  .code-file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin: 0 0 0.6rem;
+    color: var(--ink);
+  }
+
+  .code-file code {
+    overflow-wrap: anywhere;
   }
 
   .code-sample :global(pre) {
@@ -434,6 +486,8 @@ const jsonLd = [
     border-radius: 18px;
     font-size: 0.9rem;
     line-height: 1.55;
+    /* Sans ligatures : « <= » reste écrit comme dans le fichier. */
+    font-variant-ligatures: none;
   }
 
   .tracks {

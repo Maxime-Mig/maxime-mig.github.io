@@ -13,7 +13,6 @@ export const profile = {
   siteLabel: 'maxime-mig.github.io',
   cvPdf: '/cv-maxime-miguet.pdf',
   cvFileName: 'CV-Maxime-Miguet.pdf',
-  studio: 'Studio Fortune Cookies',
 } as const;
 
 export const navLinks = [

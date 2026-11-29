@@ -1,0 +1,18 @@
+public static double[] echo(double[] wav, double delayMs, double attn) {
+    for(int index = 0; index < wav.length; index++) {
+        int temp = (int)(delayMs * StdAudio.SAMPLE_RATE / 1000);
+        int new_index = index - temp;
+        if (new_index >= 0) {
+            wav[index] += wav[new_index] * attn;
+            if (wav[index] > 1.0) {wav[index] = 1.0;}
+            if (wav[index] < -1.0) {wav[index] = -1.0;}
+        }
+    }
+    System.out.println("###########################");
+    System.out.println("echo");
+    System.out.println("delayMs = " + delayMs);
+    System.out.println("attn = " + attn);
+    double duree = (double)(wav.length) / StdAudio.SAMPLE_RATE;
+    System.out.println("duration = " + duree + "s");
+    return wav;
+}

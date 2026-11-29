@@ -1,0 +1,36 @@
+socket.on('buzz', ({ playerId, username }: { playerId: string; username: string }) => {
+    const room = findRoomBySocket(socket.id);
+    const player = room ? getPlayerBySocket(socket.id, room) : null;
+    if (!room || room.phase !== 'playing' || room.buzzerLockedBy || !player) return;
+
+    const q = room.questions[room.currentQuestionIndex];
+    if (!q) return;
+
+    if (player.cooldownUntil && player.cooldownUntil > Date.now()) {
+        socket.emit('room_error', { message: "Attends 1s avant de rebuzzer !" });
+        return;
+    }
+
+    clearTrackTimer(room);
+    room.buzzerLockedBy = playerId;
+    io.to(room.code).emit('buzzer_locked', { user: username, playerId });
+
+    let remaining = ANSWER_DURATION;
+    io.to(room.code).emit('timer_tick', { remaining });
+
+    room.roundTimer = setInterval(() => {
+        remaining--;
+        io.to(room.code).emit('timer_tick', { remaining });
+        if (remaining <= 0) clearRoomTimers(room);
+    }, 1000);
+
+    room.resetTimeout = setTimeout(() => {
+        clearRoomTimers(room);
+        room.buzzerLockedBy = null;
+        player.cooldownUntil = Date.now() + 1000;
+        io.to(room.code).emit('buzzer_reset');
+        startTrackTimer(room);
+    }, ANSWER_DURATION * 1000);
+
+    console.log(`[BUZZ] ${username} buzzed in ${room.code}`);
+});

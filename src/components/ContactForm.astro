@@ -44,7 +44,7 @@ const thanks = new URL('/contact/merci/', Astro.site ?? profile.site).href;
   <div class="field">
     <label for="f-subject">Objet</label>
     <select id="f-subject" name="objet">
-      <option>Proposition de stage ou d’alternance</option>
+      <option>Proposition de stage ou d'alternance</option>
       <option>Collaboration ou projet</option>
       <option>Question sur un projet du portfolio</option>
       <option>Autre</option>
@@ -60,13 +60,13 @@ const thanks = new URL('/contact/merci/', Astro.site ?? profile.site).href;
 
   <div class="field field-check">
     <input id="f-consent" name="consentement" type="checkbox" value="oui" required aria-describedby="f-consent-error" />
-    <label for="f-consent">J’accepte que ces informations soient utilisées uniquement pour me répondre.</label>
+    <label for="f-consent">J'accepte que ces informations soient utilisées uniquement pour me répondre.</label>
     <p class="field-error" id="f-consent-error" hidden></p>
   </div>
 
   <p class="form-note">
-    Les champs marqués d’un astérisque (*) sont obligatoires. Le message transite par le service
-    <a href="https://formsubmit.co/" rel="noopener">FormSubmit</a> jusqu’à ma boîte de réception&nbsp;; rien n’est conservé sur ce site.
+    Les champs marqués d'un astérisque (*) sont obligatoires. Le message transite par le service
+    <a href="https://formsubmit.co/" rel="noopener">FormSubmit</a> jusqu'à ma boîte de réception&nbsp;; rien n'est conservé sur ce site.
     Pour connaître et exercer vos droits, consultez la page <a href="/confidentialite/">Confidentialité</a>.
   </p>
 
@@ -91,7 +91,7 @@ const thanks = new URL('/contact/merci/', Astro.site ?? profile.site).href;
         'f-email',
         (f) => (!f.value.trim() ? 'Indiquez votre adresse e-mail.' : f.validity.typeMismatch ? 'Cette adresse e-mail ne semble pas valide (exemple : nom@domaine.fr).' : ''),
       ],
-      ['f-message', (f) => (f.value.trim().length < 10 ? 'Écrivez un message d’au moins 10 caractères.' : '')],
+      ['f-message', (f) => (f.value.trim().length < 10 ? 'Écrivez un message d\'au moins 10 caractères.' : '')],
       ['f-consent', (f) => (!f.checked ? 'Cochez la case pour que je puisse vous répondre.' : '')],
     ];
 
@@ -159,7 +159,7 @@ const thanks = new URL('/contact/merci/', Astro.site ?? profile.site).href;
       } catch {
         status.innerHTML = '';
         status.append(
-          'L’envoi n’a pas abouti. Vous pouvez réessayer ou m’écrire directement à ',
+          'L\'envoi n\'a pas abouti. Vous pouvez réessayer ou m\'écrire directement à ',
           Object.assign(document.createElement('a'), { href: `mailto:${email}`, textContent: email }),
           '.',
         );

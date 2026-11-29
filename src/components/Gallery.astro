@@ -8,9 +8,13 @@ import { fr } from '../lib/format';
 
 interface Props {
   shots: Shot[];
+  /** Une seule boîte de dialogue par page : la deuxième galerie passe false et réutilise celle de la première. */
+  dialog?: boolean;
+  /** Numéro de figure de la première image (les suivantes continuent). */
+  start?: number;
 }
 
-const { shots } = Astro.props;
+const { shots, dialog = true, start = 1 } = Astro.props;
 const items = await Promise.all(
   shots.map(async (shot) => ({
     shot,
@@ -21,27 +25,39 @@ const items = await Promise.all(
 
 <div class="gallery">
   {
-    items.map(({ shot, full }) => (
-      <figure class="shot">
-        <a class="shot-link" href={full.src} data-lightbox data-alt={shot.alt} data-caption={fr(shot.caption)}>
+    items.map(({ shot, full }, index) => (
+      <figure class="shot" id={`fig-${start + index}`}>
+        <a
+          class="shot-link"
+          href={full.src}
+          data-lightbox
+          data-alt={shot.alt}
+          data-caption={`Figure ${start + index}. ${fr(shot.caption)}`}
+        >
           <Image src={shot.src} alt={shot.alt} widths={[420, 640, 960]} sizes="(min-width: 900px) 440px, 92vw" />
-          <span class="visually-hidden">(agrandir l’image)</span>
+          <span class="visually-hidden">(agrandir l'image)</span>
         </a>
-        <figcaption>{fr(shot.caption)}</figcaption>
+        <figcaption>
+          <span class="fig-num">Figure {start + index}.</span> {fr(shot.caption)}
+        </figcaption>
       </figure>
     ))
   }
 </div>
 
-<dialog class="lightbox" aria-label="Image agrandie">
-  <div class="lightbox-inner">
-    <button class="lightbox-close" type="button">
-      <Icon name="close" />
-      <span>Fermer</span>
-    </button>
-    <p class="lightbox-caption"></p>
-  </div>
-</dialog>
+{
+  dialog && (
+    <dialog class="lightbox" aria-label="Image agrandie">
+      <div class="lightbox-inner">
+        <button class="lightbox-close" type="button">
+          <Icon name="close" />
+          <span>Fermer</span>
+        </button>
+        <p class="lightbox-caption"></p>
+      </div>
+    </dialog>
+  )
+}
 
 <script>
   const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox');
@@ -89,6 +105,18 @@ const items = await Promise.all(
 
   .shot {
     margin: 0;
+    scroll-margin-top: calc(var(--header-height) + 1rem);
+  }
+
+  /* Figure atteinte par un renvoi du texte. */
+  .shot:target .shot-link {
+    outline: 4px solid var(--hue);
+    outline-offset: 4px;
+  }
+
+  .fig-num {
+    color: var(--ink);
+    font-weight: 700;
   }
 
   .shot-link {

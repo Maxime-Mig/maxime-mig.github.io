@@ -5,7 +5,7 @@ export type Level = 1 | 2 | 3;
 export const levelLabels: Record<Level, string> = {
   1: 'Notions',
   2: 'Bonnes bases',
-  3: 'À l’aise',
+  3: 'À l\'aise',
 };
 
 export interface Skill {
@@ -33,14 +33,14 @@ export const skillGroups: SkillGroup[] = [
         name: 'Godot 4 et GDScript',
         icon: 'godot',
         level: 2,
-        proof: 'Fortune Cookie : jeu complet en 3D, interface, sauvegardes, traductions.',
+        proof: 'Fortune Cookie : jeu complet en 3D, interface, sauvegardes, plusieurs langues.',
         projects: ['fortune-cookie'],
       },
       {
         name: 'Game design et équilibrage',
         icon: 'casino',
         level: 2,
-        proof: 'Boucle de jeu, économie exponentielle, rebirth, et un joueur automatique pour tester l’équilibrage.',
+        proof: 'Boucle de jeu, économie exponentielle, rebirth, et un joueur automatique pour tester l\'équilibrage.',
         projects: ['fortune-cookie'],
       },
       {
@@ -96,7 +96,7 @@ export const skillGroups: SkillGroup[] = [
         name: 'Node.js et Express',
         icon: 'nodejs',
         level: 2,
-        proof: 'L’API de Terres du Lion et le serveur du blind test.',
+        proof: 'L\'API de Terres du Lion et le serveur du blind test.',
         projects: ['terres-du-lion', 'blindtest-generator'],
       },
       {
@@ -124,14 +124,14 @@ export const skillGroups: SkillGroup[] = [
         name: 'SQL (MySQL, MariaDB)',
         icon: 'mysql',
         level: 2,
-        proof: 'Contraintes, jointures, totaux et requêtes d’administration dans mes projets universitaires.',
+        proof: 'Contraintes, jointures, totaux et requêtes d\'administration dans mes projets universitaires.',
         projects: ['boutique-skins', 'velocampus', 'terres-du-lion'],
       },
       {
         name: 'Modélisation MCD et MLD',
         icon: 'schema',
         level: 2,
-        proof: 'Conception de la base d’une boutique en ligne avant le code.',
+        proof: 'Conception de la base d\'une boutique en ligne avant le code.',
         projects: ['boutique-skins'],
       },
       {
@@ -145,13 +145,13 @@ export const skillGroups: SkillGroup[] = [
         name: 'MongoDB',
         icon: 'mongodb',
         level: 2,
-        proof: 'En cours de 3e année : migration depuis SQLite et pipelines d’agrégation avec $lookup.',
+        proof: 'En cours de 3e année : migration depuis SQLite et pipelines d\'agrégation avec $lookup.',
       },
       {
         name: 'Redis',
         icon: 'redis',
         level: 1,
-        proof: 'En cours de 3e année : cache avec invalidation et file d’attente pour un worker.',
+        proof: 'En cours de 3e année : cache avec invalidation et file d\'attente pour un worker.',
       },
     ],
   },
@@ -184,7 +184,7 @@ export const skillGroups: SkillGroup[] = [
         name: 'Tests (JUnit 5, Cucumber, node:test)',
         icon: 'junit',
         level: 1,
-        proof: 'Tests unitaires de PuissanceX, puis en cours de 3e année : tests d’acceptation d’un morpion avec Cucumber et tests branchés sur une CI.',
+        proof: 'Tests unitaires de PuissanceX, puis en cours de 3e année : tests d\'acceptation d\'un morpion avec Cucumber et tests branchés sur une CI.',
         projects: ['puissancex'],
       },
       {
@@ -204,7 +204,7 @@ export const skillGroups: SkillGroup[] = [
         name: 'Java',
         icon: 'java',
         level: 2,
-        proof: 'Traitement du son et IA de Puissance 4 en 1re année, tests d’acceptation avec Cucumber en 3e année.',
+        proof: 'Traitement du son et IA de Puissance 4 en 1re année, tests d\'acceptation avec Cucumber en 3e année.',
         projects: ['pauvocodeur', 'puissancex'],
       },
       {
@@ -230,13 +230,13 @@ export const skillGroups: SkillGroup[] = [
         name: 'C# et Unity',
         icon: 'csharp',
         level: 2,
-        proof: 'En cours de 2e année : TD Unity et un jeu multijoueur en réseau avec FishNet (monstres, points d’apparition, serveur dédié).',
+        proof: 'En cours de 2e année : TD Unity et un jeu multijoueur en réseau avec FishNet (monstres, points d\'apparition, serveur dédié).',
       },
       {
         name: 'Kotlin',
         icon: 'kotlin',
         level: 1,
-        proof: 'Applications Android en Jetpack Compose en 2e année : ViewModel, appel d’API avec Retrofit, base locale Room.',
+        proof: 'Applications Android en Jetpack Compose en 2e année : ViewModel, appel d\'API avec Retrofit, base locale Room.',
       },
       {
         name: 'Swift',
@@ -248,7 +248,7 @@ export const skillGroups: SkillGroup[] = [
         name: 'Bash',
         icon: 'bash',
         level: 1,
-        proof: 'Scripts de lancement et d’installation de mes projets, et étapes de pipelines CI.',
+        proof: 'Scripts de lancement et d\'installation de mes projets, et étapes de pipelines CI.',
       },
     ],
   },
@@ -266,7 +266,7 @@ export const softSkills: SoftSkill[] = [
   },
   {
     name: 'Écoute du besoin',
-    proof: 'Débrief, liste de tâches, puis maquettes validées avec l’équipe avant l’intégration.',
+    proof: 'Débrief, liste de tâches, puis maquettes validées avec l\'équipe avant l\'intégration.',
   },
   {
     name: 'Travail en équipe',
@@ -281,12 +281,12 @@ export const softSkills: SoftSkill[] = [
     proof: 'Veille sur daily.dev et dev.to, et une étude de marché avant de coder mon jeu.',
   },
   {
-    name: 'Esprit d’entreprendre',
-    proof: 'Dossier de création du Studio Fortune Cookies, avec étude de marché et feuille de route.',
+    name: 'Esprit d\'entreprendre',
+    proof: 'Dossier de création de mon studio de jeux, avec étude de marché et feuille de route.',
   },
   {
     name: 'Communication',
-    proof: 'Présentations régulières de l’avancement pendant le stage et documentation de mes projets.',
+    proof: 'Présentations régulières de l\'avancement pendant le stage et documentation de mes projets.',
   },
   {
     name: 'Anglais technique (C1)',

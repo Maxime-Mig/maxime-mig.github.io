@@ -1,0 +1,33 @@
+// Calculate score
+let score = 0;
+const totalQuestions = quiz.questions.length;
+const answerResults: { id_question: number; id_answer: number; is_correct: boolean }[] = [];
+
+// Group user answers by question ID
+const userAnswersByQuestion = new Map<number, number[]>();
+for (const ans of input.answers) {
+    if (!userAnswersByQuestion.has(ans.id_question)) {
+        userAnswersByQuestion.set(ans.id_question, []);
+    }
+    userAnswersByQuestion.get(ans.id_question)?.push(ans.id_answer);
+}
+
+for (const question of quiz.questions) {
+    const userAnswers = userAnswersByQuestion.get(question.id_question) || [];
+    const correctAnswers = question.answers.filter((a: QuizAnswer) => a.is_correct).map((a: QuizAnswer) => a.id_answer);
+
+    const isCorrect = userAnswers.length === correctAnswers.length &&
+        userAnswers.every((id) => correctAnswers.includes(id));
+
+    if (isCorrect) score++;
+
+    // Record individual answer results for detailed feedback
+    for (const userAnswerId of userAnswers) {
+        const isAnswerCorrect = correctAnswers.includes(userAnswerId);
+        answerResults.push({
+            id_question: question.id_question,
+            id_answer: userAnswerId,
+            is_correct: isAnswerCorrect,
+        });
+    }
+}

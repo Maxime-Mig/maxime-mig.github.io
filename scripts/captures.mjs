@@ -108,7 +108,7 @@ async function readPhone() {
 
 async function cv() {
   const source = path.join(dist, 'cv', 'index.html');
-  if (!existsSync(source)) throw new Error('dist/cv/index.html manquant : lancez d’abord « npm run build ».');
+  if (!existsSync(source)) throw new Error('dist/cv/index.html manquant : lancez d\'abord « npm run build ».');
   let html = await readFile(source, 'utf8');
 
   const phone = await readPhone();
