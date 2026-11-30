@@ -1,7 +1,7 @@
 ---
 // En-tête des pages intérieures : un aplat de la couleur de la page, un grand titre, un objet du
-// jeu et un papier de fortune choisi selon le sujet. Les phrases viennent du jeu Fortune Cookie,
-// sauf celle de la page de confidentialité, écrite pour elle.
+// jeu et un papier de fortune choisi selon le sujet. La plupart des phrases viennent du jeu Fortune Cookie,
+// les autres ont été écrites pour le site (contact, message envoyé).
 import Objet from './Objet.astro';
 import { fr } from '../lib/format';
 
@@ -155,7 +155,8 @@ const { title, lead, fortune, objet, full = false } = Astro.props;
       padding-bottom: 0;
     }
 
-    .scene-pigeon .paper {
+    .scene-pigeon .paper,
+    .scene-pigeon-droite .paper {
       bottom: -3.5rem;
     }
 
