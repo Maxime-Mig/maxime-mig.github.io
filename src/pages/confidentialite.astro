@@ -62,7 +62,7 @@ import right from '../assets/cookie/cookie-brise-droite.webp';
       <section aria-labelledby="form-title">
         <h2 id="form-title">Formulaire de contact</h2>
         <ul>
-          <li><strong>Données envoyées&nbsp;:</strong> votre nom, votre adresse e-mail, l'objet et votre message.</li>
+          <li><strong>Données envoyées&nbsp;:</strong> votre adresse e-mail, l'objet, votre message, et votre nom si vous l'indiquez.</li>
           <li><strong>Utilisation&nbsp;:</strong> uniquement pour vous répondre. Elles ne sont ni revendues ni utilisées pour de la prospection.</li>
           <li><strong>Base légale&nbsp;:</strong> votre consentement, donné en cochant la case du formulaire.</li>
           <li>
@@ -83,8 +83,13 @@ import right from '../assets/cookie/cookie-brise-droite.webp';
         <h2 id="rights-title">Vos droits</h2>
         <p>
           Vous pouvez à tout moment me demander de consulter, de corriger ou de supprimer les informations que vous m'avez
-          envoyées, en écrivant à <a href={`mailto:${profile.email}`}>{profile.email}</a>. Si vous estimez que vos droits
-          ne sont pas respectés, vous pouvez adresser une réclamation à la
+          envoyées, d'en limiter l'utilisation, de vous y opposer, ou de les récupérer dans un format lisible. Vous pouvez
+          aussi retirer votre consentement quand vous le souhaitez : je supprime alors votre message, sans que cela remette
+          en cause ce qui a été fait avant.
+        </p>
+        <p>
+          Pour tout cela, il suffit d'écrire à <a href={`mailto:${profile.email}`}>{profile.email}</a>. Si vous estimez que
+          vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la
           <a href="https://www.cnil.fr/fr/plaintes" rel="noopener">CNIL</a>.
         </p>
       </section>

@@ -21,9 +21,8 @@ const thanks = new URL('/contact/merci/', Astro.site ?? profile.site).href;
   </div>
 
   <div class="field">
-    <label for="f-name">Nom <span class="req" aria-hidden="true">*</span></label>
-    <input id="f-name" name="nom" type="text" autocomplete="name" required minlength="2" maxlength="80" aria-describedby="f-name-error" />
-    <p class="field-error" id="f-name-error" hidden></p>
+    <label for="f-name">Nom</label>
+    <input id="f-name" name="nom" type="text" autocomplete="name" maxlength="80" />
   </div>
 
   <div class="field">
@@ -42,13 +41,9 @@ const thanks = new URL('/contact/merci/', Astro.site ?? profile.site).href;
   </div>
 
   <div class="field">
-    <label for="f-subject">Objet</label>
-    <select id="f-subject" name="objet">
-      <option>Proposition de stage ou d'alternance</option>
-      <option>Collaboration ou projet</option>
-      <option>Question sur un projet du portfolio</option>
-      <option>Autre</option>
-    </select>
+    <label for="f-subject">Objet <span class="req" aria-hidden="true">*</span></label>
+    <input id="f-subject" name="objet" type="text" required minlength="3" maxlength="120" aria-describedby="f-subject-error" />
+    <p class="field-error" id="f-subject-error" hidden></p>
   </div>
 
   <div class="field">
@@ -86,11 +81,11 @@ const thanks = new URL('/contact/merci/', Astro.site ?? profile.site).href;
     const email = form.dataset.ajax?.split('/').pop() ?? '';
 
     const checks: [string, (field: HTMLInputElement) => string][] = [
-      ['f-name', (f) => (f.value.trim().length < 2 ? 'Indiquez votre nom (2 caractères minimum).' : '')],
       [
         'f-email',
         (f) => (!f.value.trim() ? 'Indiquez votre adresse e-mail.' : f.validity.typeMismatch ? 'Cette adresse e-mail ne semble pas valide (exemple : nom@domaine.fr).' : ''),
       ],
+      ['f-subject', (f) => (f.value.trim().length < 3 ? 'Indiquez l\'objet de votre message, en quelques mots.' : '')],
       ['f-message', (f) => (f.value.trim().length < 10 ? 'Écrivez un message d\'au moins 10 caractères.' : '')],
       ['f-consent', (f) => (!f.checked ? 'Cochez la case pour que je puisse vous répondre.' : '')],
     ];
@@ -140,6 +135,9 @@ const thanks = new URL('/contact/merci/', Astro.site ?? profile.site).href;
         form.reset();
         return;
       }
+
+      // L'objet saisi devient le sujet du mail reçu (sans JavaScript, il reste dans le corps du mail).
+      data.set('_subject', `Portfolio : ${String(data.get('objet') ?? '').trim()}`);
 
       button.disabled = true;
       label.textContent = 'Envoi en cours…';
@@ -193,7 +191,6 @@ const thanks = new URL('/contact/merci/', Astro.site ?? profile.site).href;
 
   input[type='text'],
   input[type='email'],
-  select,
   textarea {
     width: 100%;
     min-height: 54px;
@@ -205,17 +202,12 @@ const thanks = new URL('/contact/merci/', Astro.site ?? profile.site).href;
     font: inherit;
   }
 
-  select option {
-    background: var(--bg);
-  }
-
   textarea {
     min-height: 11rem;
     resize: vertical;
   }
 
   input:focus-visible,
-  select:focus-visible,
   textarea:focus-visible {
     outline: 3px solid var(--hue);
     outline-offset: 0;
