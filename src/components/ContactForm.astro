@@ -5,12 +5,14 @@
 import { profile } from '../data/profile';
 import Icon from './Icon.astro';
 
-const endpoint = `https://formsubmit.co/${profile.email}`;
-const ajaxEndpoint = `https://formsubmit.co/ajax/${profile.email}`;
+// Identifiant fourni par FormSubmit à l'activation, à la place de l'adresse e-mail dans l'URL d'envoi.
+const formId = '8b9fbfa2d4fe6031b38cf12ab39704ba';
+const endpoint = `https://formsubmit.co/${formId}`;
+const ajaxEndpoint = `https://formsubmit.co/ajax/${formId}`;
 const thanks = new URL('/contact/merci/', Astro.site ?? profile.site).href;
 ---
 
-<form class="contact-form" id="contact-form" action={endpoint} method="POST" data-ajax={ajaxEndpoint}>
+<form class="contact-form" id="contact-form" action={endpoint} method="POST" data-ajax={ajaxEndpoint} data-email={profile.email}>
   <input type="hidden" name="_subject" value="Nouveau message depuis le portfolio" />
   <input type="hidden" name="_template" value="table" />
   <input type="hidden" name="_captcha" value="false" />
@@ -78,7 +80,7 @@ const thanks = new URL('/contact/merci/', Astro.site ?? profile.site).href;
     const status = form.querySelector<HTMLElement>('.form-status')!;
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     const label = button.querySelector<HTMLElement>('[data-submit-label]')!;
-    const email = form.dataset.ajax?.split('/').pop() ?? '';
+    const email = form.dataset.email ?? '';
 
     const checks: [string, (field: HTMLInputElement) => string][] = [
       [
