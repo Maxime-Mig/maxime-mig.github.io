@@ -27,18 +27,6 @@ Il faut Node.js 22 ou plus récent.
 
 `og:image` utilise Chrome ou Edge en mode sans interface. Le CV PDF (`public/CV_MIGUET_Maxime.pdf`) est fait à part, dans Canva. Si le navigateur n'est pas détecté, indiquez son chemin dans la variable `BROWSER_PATH`.
 
-## Le numéro de téléphone du CV
-
-Le téléphone figure uniquement dans le CV PDF, jamais dans les pages du site ni dans le code versionné. Avant `npm run cv:pdf`, créez à la racine un fichier `cv.private.json` (ignoré par git) :
-
-```json
-{ "phone": "06 00 00 00 00" }
-```
-
-Vous pouvez aussi utiliser la variable d'environnement `CV_PHONE`. Le script insère le numéro dans une copie temporaire de la page `/cv/`, imprime le PDF, puis supprime cette copie. Sans numéro, le PDF est généré sans téléphone.
-
-Le PDF généré est enregistré dans `public/` et doit être commité : GitHub Actions ne connaît pas le numéro et publie le fichier tel quel.
-
 ## Structure
 
 ```text
@@ -50,13 +38,13 @@ src/
     projects.ts      Tous les projets (textes, technologies, captures)
     skills.ts        Compétences techniques et humaines
     hues.ts          Couleurs des pages et des projets
-    fortunes.ts      Phrases des papiers, reprises du jeu
+    fortunes.ts      Phrases des papiers du cookie de l'accueil, presque toutes reprises du jeu
   layouts/           Gabarit commun (SEO, Open Graph, thème)
   lib/               Mise en forme (typographie française)
   pages/             Une page par route : accueil, projets, compétences, à propos, contact, CV
   styles/global.css  Styles du site
 public/              Fichiers copiés tels quels : favicons, CV PDF, image de partage, extraits audio
-scripts/             Génération du CV PDF, de l'image de partage et des polices d'icônes
+scripts/             Génération de l'image de partage et des polices d'icônes
 ```
 
 ## Modifier le contenu

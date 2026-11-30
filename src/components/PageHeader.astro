@@ -79,16 +79,6 @@ const { title, lead, fortune, objet, full = false } = Astro.props;
     max-height: 220px;
   }
 
-  .scene-baleine {
-    padding-bottom: 5rem;
-  }
-
-  .scene-baleine :global(.art) {
-    max-width: 100%;
-    margin-right: -14%;
-    max-height: none;
-  }
-
   .paper {
     position: absolute;
     right: 0;
@@ -145,30 +135,10 @@ const { title, lead, fortune, objet, full = false } = Astro.props;
       bottom: 0.25rem;
     }
 
-    /* Pour laisser voir les pattes du pigeon et la tête de la baleine. */
-    /* La ventouse du bras se pose au bord de la fiche du projet, sans passer dessous. */
-    .scene-bras-robot {
-      margin-bottom: -3.8rem;
-    }
-
-    .scene-baleine {
-      padding-bottom: 0;
-    }
-
+    /* Pour laisser voir les pattes du pigeon. */
     .scene-pigeon .paper,
     .scene-pigeon-droite .paper {
       bottom: -3.5rem;
-    }
-
-    .scene-baleine .paper {
-      bottom: -3rem;
-    }
-
-    .scene-baleine :global(.art) {
-      flex: none;
-      width: 128%;
-      max-width: none;
-      margin-right: -10%;
     }
 
     .full .scene {
