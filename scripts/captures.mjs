@@ -1,8 +1,9 @@
 // Génère, à partir du site construit (dist/), les fichiers que le site ne peut pas
 // produire seul :
-//   node scripts/captures.mjs cv   → public/cv-maxime-miguet.pdf (CV A4 avec le téléphone)
+//   node scripts/captures.mjs cv   → public/CV_MIGUET_Maxime.pdf (ancien CV généré depuis /cv ;
+//                                    écrase le CV PDF actuel, fait à part)
 //   node scripts/captures.mjs og   → public/og-image.png (image de partage 1200 × 630)
-//   node scripts/captures.mjs all  → les deux
+//   node scripts/captures.mjs all  → l'image de partage seulement
 // Le numéro de téléphone vient de cv.private.json ({ "phone": "…" }, non versionné)
 // ou de la variable d'environnement CV_PHONE ; il n'apparaît jamais dans le code du site.
 // Navigateur : Chrome ou Edge installés, ou le chemin donné dans BROWSER_PATH.
@@ -127,7 +128,7 @@ async function cv() {
   await mkdir(printDir, { recursive: true });
   await writeFile(path.join(printDir, 'index.html'), html);
   const server = await serve(dist);
-  const output = path.join(publicDir, 'cv-maxime-miguet.pdf');
+  const output = path.join(publicDir, 'CV_MIGUET_Maxime.pdf');
   try {
     const { port } = server.address();
     await headless([`--print-to-pdf=${output}`, '--no-pdf-header-footer', '--virtual-time-budget=6000', `http://127.0.0.1:${port}/cv-print/`]);
@@ -138,7 +139,7 @@ async function cv() {
 
   const pdf = await readFile(output);
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page(?![s\w])/g) ?? []).length;
-  await copyFile(output, path.join(dist, 'cv-maxime-miguet.pdf'));
+  await copyFile(output, path.join(dist, 'CV_MIGUET_Maxime.pdf'));
   console.log(`CV : ${path.relative(root, output)} (${Math.round(pdf.length / 1024)} Ko, ${pages} page${pages > 1 ? 's' : ''})`);
   if (pages !== 1) console.warn('Attention : le CV devrait tenir sur une seule page.');
 }
@@ -175,7 +176,7 @@ async function og() {
 }
 
 const task = process.argv[2] ?? 'all';
-const tasks = { cv: [cv], og: [og], all: [og, cv] }[task];
+const tasks = { cv: [cv], og: [og], all: [og] }[task];
 if (!tasks) {
   console.error('Usage : node scripts/captures.mjs cv|og|all');
   process.exit(1);

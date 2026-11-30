@@ -23,10 +23,9 @@ Il faut Node.js 22 ou plus récent.
 | `npm run dev`      | Serveur de développement sur `http://localhost:4321`                        |
 | `npm run build`    | Construit le site dans `dist/`                                              |
 | `npm run preview`  | Sert `dist/` en local pour vérifier le résultat construit                   |
-| `npm run cv:pdf`   | Reconstruit le site puis génère `public/cv-maxime-miguet.pdf` (A4, 1 page)  |
 | `npm run og:image` | Reconstruit le site puis génère `public/og-image.png` (image de partage)    |
 
-`cv:pdf` et `og:image` utilisent Chrome ou Edge en mode sans interface. Si le navigateur n'est pas détecté, indiquez son chemin dans la variable `BROWSER_PATH`.
+`og:image` utilise Chrome ou Edge en mode sans interface. Le CV PDF (`public/CV_MIGUET_Maxime.pdf`) est fait à part, dans Canva. Si le navigateur n'est pas détecté, indiquez son chemin dans la variable `BROWSER_PATH`.
 
 ## Le numéro de téléphone du CV
 

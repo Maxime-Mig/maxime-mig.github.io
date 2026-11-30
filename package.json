@@ -8,7 +8,6 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "cv:pdf": "astro build && node scripts/captures.mjs cv",
     "og:image": "astro build && node scripts/captures.mjs og"
   },
   "dependencies": {

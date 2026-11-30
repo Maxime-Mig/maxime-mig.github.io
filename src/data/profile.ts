@@ -11,8 +11,8 @@ export const profile = {
   githubHandle: 'Maxime-Mig',
   site: 'https://maxime-mig.github.io',
   siteLabel: 'maxime-mig.github.io',
-  cvPdf: '/cv-maxime-miguet.pdf',
-  cvFileName: 'CV-Maxime-Miguet.pdf',
+  cvPdf: '/CV_MIGUET_Maxime.pdf',
+  cvFileName: 'CV_MIGUET_Maxime.pdf',
 } as const;
 
 export const navLinks = [
