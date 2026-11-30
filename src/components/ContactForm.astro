@@ -73,6 +73,8 @@ const thanks = new URL('/contact/merci/', Astro.site ?? profile.site).href;
 
 <script>
   const form = document.querySelector<HTMLFormElement>('#contact-form');
+  const WAIT_NOTICE_MS = 5_000;
+  const TIMEOUT_MS = 45_000;
 
   if (form) {
     // Les messages d'erreur en français remplacent ceux du navigateur.
@@ -145,11 +147,20 @@ const thanks = new URL('/contact/merci/', Astro.site ?? profile.site).href;
       label.textContent = 'Envoi en cours…';
       status.textContent = '';
 
+      // FormSubmit ne répond qu'une fois le mail expédié, ce qui peut prendre plusieurs secondes.
+      // Après un moment, on prévient le visiteur ; au-delà de la limite, on arrête d'attendre.
+      const controller = new AbortController();
+      const waitNotice = window.setTimeout(() => {
+        status.textContent = 'L\'envoi peut prendre jusqu\'à une minute, ne fermez pas la page.';
+      }, WAIT_NOTICE_MS);
+      const giveUp = window.setTimeout(() => controller.abort(), TIMEOUT_MS);
+
       try {
         const response = await fetch(form.dataset.ajax!, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify(Object.fromEntries(data)),
+          signal: controller.signal,
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok || String(result.success) !== 'true') throw new Error(result.message ?? 'Envoi refusé');
@@ -157,14 +168,16 @@ const thanks = new URL('/contact/merci/', Astro.site ?? profile.site).href;
         status.textContent = 'Merci, votre message est bien parti ! Je vous réponds dès que possible.';
         status.classList.add('is-success');
       } catch {
+        // Sans réponse à temps, le message a pu partir quand même : on ne l'affirme pas.
+        const intro = controller.signal.aborted
+          ? 'L\'envoi prend plus de temps que prévu et votre message n\'est peut-être pas parti. Pour être sûr qu\'il me parvienne, écrivez-moi directement à '
+          : 'L\'envoi n\'a pas abouti. Vous pouvez réessayer ou m\'écrire directement à ';
         status.innerHTML = '';
-        status.append(
-          'L\'envoi n\'a pas abouti. Vous pouvez réessayer ou m\'écrire directement à ',
-          Object.assign(document.createElement('a'), { href: `mailto:${email}`, textContent: email }),
-          '.',
-        );
+        status.append(intro, Object.assign(document.createElement('a'), { href: `mailto:${email}`, textContent: email }), '.');
         status.classList.add('is-error');
       } finally {
+        window.clearTimeout(waitNotice);
+        window.clearTimeout(giveUp);
         button.disabled = false;
         label.textContent = 'Envoyer le message';
       }
