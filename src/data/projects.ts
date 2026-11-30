@@ -34,13 +34,6 @@ import pxMenu from '../assets/projects/puissancex/menu-console.png';
 import pxConsole from '../assets/projects/puissancex/partie-console.png';
 import pvConsole from '../assets/projects/pauvocodeur/console.png';
 
-// Extraits recopiés tels quels depuis les dépôts GitHub (voir le lien de chaque extrait).
-import codeBuzz from './extraits/blindtest-buzz.txt?raw';
-import codeQuiz from './extraits/terres-du-lion-score.txt?raw';
-import codeConditionAI from './extraits/puissancex-decide.txt?raw';
-import codePanier from './extraits/boutique-panier.txt?raw';
-import codeBilan from './extraits/velocampus-bilan.txt?raw';
-import codeEcho from './extraits/pauvocodeur-echo.txt?raw';
 
 export type Category = 'jeu' | 'web' | 'donnees' | 'devops' | 'audio';
 
@@ -107,14 +100,6 @@ export interface Project {
   /** Schémas, modèles de données, études : ce qui a servi à construire le projet. */
   documents?: Shot[];
   tracks?: Track[];
-  /** Un vrai morceau de mon code, recopié du dépôt, avec le lien vers ces lignes. */
-  code?: {
-    text: string;
-    file: string;
-    href: string;
-    lang: 'ts' | 'js' | 'java' | 'python';
-    content: string;
-  };
 }
 
 /** Dans l'ordre d'affichage. */
@@ -420,7 +405,7 @@ export const projects: Project[] = [
     role: {
       intro: 'Les parties que j\'ai écrites :',
       items: [
-        'le service de quiz et ses statistiques ([[stats-quiz]]), dont le calcul du score montré dans [[code]]',
+        'le service de quiz et ses statistiques ([[stats-quiz]]), dont le calcul du score',
         'les statistiques de la boutique ([[stats-boutique]]), des utilisateurs et des lieux, puis la refonte des statistiques globales',
         'la gestion du compte (mot de passe, e-mail, nom) et le mot de passe oublié, avec un e-mail de réinitialisation',
         'les événements, leurs types et leurs caractéristiques',
@@ -469,13 +454,6 @@ export const projects: Project[] = [
         caption: 'Les statistiques de la boutique, sur les mêmes données de démonstration.',
       },
     ],
-    code: {
-      text: 'Le calcul du score quand un aventurier termine un quiz. Une question ne rapporte un point que si le joueur a coché toutes les bonnes réponses, et aucune autre.',
-      file: 'backend/src/services/quizService.ts',
-      href: 'https://github.com/gh-Constant/SAE_Project_BUT2/blob/186e5caaf77bec789c3d5e4c2e141e65bdf771f2/backend/src/services/quizService.ts#L369-L401',
-      lang: 'ts',
-      content: codeQuiz,
-    },
   },
   {
     slug: 'puissancex',
@@ -492,7 +470,7 @@ export const projects: Project[] = [
       'Puissance 4 réglable, en Java, fait à cinq. J\'ai écrit ConditionAI, une IA qui gagne dès qu\'elle peut et bloque l\'adversaire sinon.',
     description: [
       'Le jeu reprend le Puissance 4, mais on règle la grille, le nombre de jetons à aligner, le mode de jeu et la difficulté. On peut jouer à deux, contre l\'ordinateur, ou regarder deux IA s\'affronter.',
-      'Il est écrit en Java avec une architecture MVC, sur Boardifier, le framework imposé par le sujet. Il s\'est d\'abord joué en console ([[console]]), puis avec une interface JavaFX ([[partie]]). Le sujet demandait deux IA qui raisonnent différemment. Tout le groupe a travaillé sur la première, un Minimax avec heuristiques ; la seconde, ConditionAI, je l\'ai écrite seul. Une troisième joue au hasard.',
+      'Il est écrit en Java avec une architecture MVC, sur un framework imposé par le sujet, développé par notre professeur. Il s\'est d\'abord joué en console ([[console]]), puis avec une interface JavaFX ([[partie]]). Le sujet demandait deux IA qui raisonnent différemment. Tout le groupe a travaillé sur la première, un Minimax avec heuristiques ; la seconde, ConditionAI, je l\'ai écrite seul. Une troisième joue au hasard.',
     ],
     features: [
       'Humain contre humain, humain contre IA, IA contre IA',
@@ -504,16 +482,20 @@ export const projects: Project[] = [
     role: {
       intro: 'J\'ai écrit ConditionAI en entier, et participé avec le reste du groupe au Minimax.',
     },
-    stack: ['Java 17', 'JavaFX', 'Maven', 'JUnit 5', 'Boardifier'],
+    stack: ['Java 21', 'JavaFX', 'Maven', 'JUnit 5'],
     challenges: [
       {
         title: 'Deux IA qui ne raisonnent pas pareil',
-        text: 'Le Minimax explore beaucoup de coups avant de jouer. ConditionAI passe des règles dans un ordre fixe ([[code]]), sur une copie simplifiée du plateau : gagner si c\'est possible, sinon bloquer le coup gagnant de l\'adversaire, sinon jouer un coup utile. Elle bat l\'IA qui joue au hasard ([[partie]]), mais face à un Minimax bien réglé, elle perd. Je les ai surtout fait s\'affronter pour vérifier que le Minimax marchait correctement.',
+        text: 'Le Minimax explore beaucoup de coups avant de jouer. ConditionAI passe des règles dans un ordre fixe, sur une copie simplifiée du plateau : gagner si c\'est possible, sinon bloquer le coup gagnant de l\'adversaire, sinon jouer un coup utile. Elle bat l\'IA qui joue au hasard ([[partie]]), mais face à Minimax, elle perd.',
       },
     ],
     technical: [
-      'Ordre des règles de ConditionAI : gagner, bloquer l\'adversaire, ne pas lui offrir le coup suivant, aligner trois jetons, jouer au centre, et en dernier recours jouer au hasard.',
-      'La classe SimplifyBoard copie le plateau dans un tableau. On peut y essayer un coup sans toucher à la partie en cours.',
+      'Pour réfléchir, ConditionAI recopie le plateau dans `SimplifyBoard` : un tableau d\'entiers, -1 pour une case vide, sinon le numéro du joueur. Elle y pose un jeton avec `add`, regarde le résultat, puis le retire avec `suppr`, sans toucher à la partie en cours.',
+      'La victoire se vérifie à partir du dernier jeton posé, dans les quatre directions, avec le nombre de jetons à aligner choisi au menu. La même fonction sert donc quelle que soit la taille de la grille.',
+      'Pour ne pas offrir la victoire, ConditionAI pose son jeton, puis celui de l\'adversaire juste au-dessus. Si l\'adversaire gagne avec ce coup, la colonne est écartée.',
+      'Parmi les colonnes qui restent, elle choisit celle qui ouvre le plus d\'alignements. Si aucune ne se détache, elle joue au centre, et en dernier recours au hasard.',
+      'Le Minimax du groupe est écrit en negamax avec élagage alpha-bêta, sur 8 coups d\'avance. Il essaie d\'abord les colonnes du centre et note une position selon les alignements et la place des jetons.',
+      'Projet Maven, avec une version console et une version JavaFX qui partagent le même modèle.',
     ],
     links: [{ label: 'Dépôt GitHub', href: 'https://github.com/gh-Constant/SAE_PuissanceX' }],
     cover: {
@@ -536,13 +518,6 @@ export const projects: Project[] = [
         caption: 'Une partie en console, avant l\'interface JavaFX. Le joueur tape le numéro de la colonne où il joue.',
       },
     ],
-    code: {
-      text: 'La méthode qui choisit le coup de ConditionAI. Les règles passent dans l\'ordre, et la première qui trouve une colonne décide.',
-      file: 'src/main/java/control/ai/ConditionAI.java',
-      href: 'https://github.com/gh-Constant/SAE_PuissanceX/blob/421e5b4a798ef305e199be1d6bb529ea8fdab152/src/main/java/control/ai/ConditionAI.java#L25-L91',
-      lang: 'java',
-      content: codeConditionAI,
-    },
   },
   {
     slug: 'boutique-skins',
@@ -559,8 +534,7 @@ export const projects: Project[] = [
       'Boutique en ligne de skins Counter-Strike, en Flask et MySQL, faite à quatre. J\'ai fait le catalogue, le panier, les déclinaisons et une part de l\'administration.',
     description: [
       'Il fallait monter une boutique en ligne en partant de rien : d\'abord le modèle de données, avec le MCD ([[mcd]]) puis le MLD, ensuite le site. Le cœur du sujet, c\'étaient les déclinaisons : un même article en plusieurs versions, chacune avec son prix et son stock.',
-      'La nôtre vend des skins de Counter-Strike. C\'est le choix du groupe, qui y jouait ; moi pas vraiment, mais le sujet m\'intéressait quand même.',
-      'Le site a deux côtés. Les clients parcourent le catalogue et passent commande. L\'administration ajoute les articles, suit le stock et l\'état des commandes.',
+      'Le site a deux côtés : client et administrateur. Les clients parcourent le catalogue et passent commande. L\'administration ajoute les articles, suit le stock et l\'état des commandes.',
     ],
     features: [
       'Catalogue avec filtres ([[catalogue]])',
@@ -582,7 +556,7 @@ export const projects: Project[] = [
     challenges: [
       {
         title: 'Le panier ne connaissait pas les déclinaisons',
-        text: 'Les déclinaisons étaient prévues dès le début, mais notre premier modèle de données reliait le panier à l\'article, pas à la déclinaison choisie : on le voit sur la [[mcd]]. J\'ai refait sa table, puis ajouté un contrôle des quantités par rapport au stock ([[code]]). Quand il tombe à zéro, l\'article passe en « rupture de stock ». Changer une table en cours de route m\'a fait reprendre pas mal de code. Depuis, je passe plus de temps sur la base avant de commencer.',
+        text: 'Les déclinaisons étaient prévues dès le début, mais notre premier modèle de données reliait le panier à l\'article, pas à la déclinaison choisie : on le voit sur la [[mcd]]. J\'ai refait sa table, puis ajouté un contrôle des quantités par rapport au stock. Quand il tombe à zéro, l\'article passe en « rupture de stock ». Changer une table en cours de route m\'a fait reprendre pas mal de code. Depuis, je passe plus de temps sur la base avant de commencer.',
       },
     ],
     links: [{ label: 'Dépôt GitHub', href: 'https://github.com/amintt2/S2_SAE_345/tree/main' }],
@@ -626,13 +600,6 @@ export const projects: Project[] = [
         caption: 'Notre premier MCD. La ligne de panier y relie directement un skin à un utilisateur, sans passer par la déclinaison : c\'est cette partie que j\'ai dû refaire.',
       },
     ],
-    code: {
-      text: 'L\'ajout au panier, une fois les tables refaites. Le panier reçoit une déclinaison, non plus un article. Le stock est vérifié avant l\'ajout, puis baissé d\'une unité.',
-      file: 'controllers/client_panier.py',
-      href: 'https://github.com/amintt2/S2_SAE_345/blob/c7165519820e69473c676c5f28143737412a7f0b/controllers/client_panier.py#L50-L92',
-      lang: 'python',
-      content: codePanier,
-    },
   },
   {
     slug: 'blindtest-generator',
@@ -641,7 +608,7 @@ export const projects: Project[] = [
     kind: 'Projet personnel',
     categories: ['web', 'jeu'],
     featured: false,
-    period: 'Novembre 2025 – mars 2026',
+    period: 'Novembre 2025 – Novembre 2026',
     setting: 'Projet personnel, pour jouer entre amis',
     team: 'Seul',
     tagline: 'Un blind test en ligne, en temps réel, pour jouer entre amis.',
@@ -666,7 +633,7 @@ export const projects: Project[] = [
     challenges: [
       {
         title: 'Deux joueurs buzzent en même temps',
-        text: 'C\'est le serveur qui tranche ([[code]]). Le premier buzz reçu verrouille le buzzer de tout le salon, et les suivants sont ignorés jusqu\'à la question d\'après.',
+        text: 'C\'est le serveur qui tranche. Le premier buzz reçu verrouille le buzzer de tout le salon, et les suivants sont ignorés jusqu\'à la question d\'après.',
       },
       {
         title: 'Recharger sans perdre la partie',
@@ -708,13 +675,6 @@ export const projects: Project[] = [
         caption: 'Le joueur qui a buzzé a 15 secondes pour taper sa réponse. Les autres sont bloqués.',
       },
     ],
-    code: {
-      text: 'Ce que fait le serveur quand un joueur buzze. Si le buzzer est déjà pris, la fonction s\'arrête là. Sinon, elle le verrouille pour tout le salon et lance les 15 secondes de réponse.',
-      file: 'backend/src/index.ts',
-      href: 'https://github.com/Maxime-Mig/BlindTestGenerator/blob/a90262adf80790877727f0d8ec45444144a57fa3/backend/src/index.ts#L432-L467',
-      lang: 'ts',
-      content: codeBuzz,
-    },
   },
   {
     slug: 'velocampus',
@@ -752,11 +712,7 @@ export const projects: Project[] = [
     challenges: [
       {
         title: 'Une réparation, quatre tables',
-        text: 'Une réparation est liée à un vélo, à une personne, à un type et à une facture. La liste rassemble tout ça avec des jointures ([[code]]). À l\'ajout, je crée d\'abord la facture, puis la réparation avec l\'identifiant de cette facture.',
-      },
-      {
-        title: 'Le bilan par personne',
-        text: 'Les totaux sont calculés directement en SQL, avec GROUP BY, COUNT et SUM. Python n\'a plus qu\'à les afficher.',
+        text: 'Une réparation est liée à un vélo, à une personne, à un type et à une facture. La liste rassemble tout ça avec des jointures. À l\'ajout, je crée d\'abord la facture, puis la réparation avec l\'identifiant de cette facture.',
       },
     ],
     links: [{ label: 'Dépôt GitHub', href: 'https://github.com/TimotheSandt/SAE1.03-1.04' }],
@@ -774,13 +730,6 @@ export const projects: Project[] = [
         caption: 'Le bilan d\'une personne : total de main d\'œuvre, puis le détail.',
       },
     ],
-    code: {
-      text: 'Deux requêtes de la page de bilan. La première rassemble les quatre tables liées à une réparation, la seconde calcule les totaux d\'une personne.',
-      file: 'www/app.py',
-      href: 'https://github.com/TimotheSandt/SAE1.03-1.04/blob/a75ca60686963f347a149592110aa4a34e80d508/www/app.py#L779-L814',
-      lang: 'python',
-      content: codeBilan,
-    },
   },
   {
     slug: 'pauvocodeur',
@@ -794,7 +743,7 @@ export const projects: Project[] = [
     team: 'En binôme',
     tagline: 'Rendre une voix plus grave ou plus aiguë, sans la ralentir ni l\'accélérer.',
     summary:
-      'Programme Java qui change la hauteur d\'une voix sans toucher à sa durée, fait en binôme. J\'ai écrit l\'écho et aidé sur l\'intercorrélation.',
+      'Programme Java qui change la hauteur d\'une voix sans toucher à sa durée, pensé à deux du début à la fin. J\'ai écrit l\'effet d\'écho.',
     description: [
       'Quand on change la hauteur d\'un son en le rééchantillonnant, sa vitesse change aussi : une voix plus grave devient plus lente ([[ondes]]). Le Pauvocodeur découpe ensuite le son en morceaux de 100 millisecondes et les recolle pour lui rendre sa durée d\'origine.',
       'Chaque version recolle un peu mieux que la précédente, et la dernière ajoute un écho. Le programme affiche la durée du son après chaque étape ([[console]]), et les extraits plus bas font entendre le résultat.',
@@ -807,7 +756,7 @@ export const projects: Project[] = [
     ],
     role: {
       intro:
-        'J\'ai écrit l\'effet d\'écho ([[code]]), dans les trois versions demandées par le sujet, participé à l\'intercorrélation et documenté le code. Mon binôme a écrit la plus grande partie du vocodeur.',
+        'On a réfléchi à deux à chaque étape du vocodeur, intercorrélation comprise. J\'ai écrit l\'effet d\'écho, dans les trois versions demandées par le sujet, et documenté le code.',
     },
     stack: ['Java', 'FFT', 'Fichiers WAV'],
     challenges: [
@@ -831,13 +780,6 @@ export const projects: Project[] = [
         caption: 'Le programme lancé avec un facteur de 0,7. Après chaque étape, il affiche la taille et la durée du son : 13,7 secondes après le rééchantillonnage, 9,6 à la fin.',
       },
     ],
-    code: {
-      text: 'L\'effet d\'écho. Chaque échantillon reçoit une copie atténuée de celui qui se trouve 100 millisecondes plus tôt, puis la valeur est bornée entre −1 et 1 pour ne pas saturer. Les lignes d\'affichage ont été ajoutées par mon binôme.',
-      file: 'Pauvocoder/Pauvocoder.java',
-      href: 'https://github.com/TimotheSandt/SAE1.01-1.02/blob/f89d49aeba5ce13be91c0fe805610668bfc5c336/Pauvocoder/Pauvocoder.java#L366-L383',
-      lang: 'java',
-      content: codeEcho,
-    },
     tracks: [
       { src: '/audio/pauvocodeur-original.mp3', title: 'Enregistrement d\'origine', text: 'Le son de départ, sans traitement.' },
       {
@@ -852,7 +794,7 @@ export const projects: Project[] = [
         title: '4. Chevauchement et intercorrélation',
         text: 'Chaque raccord tombe là où les deux signaux se ressemblent le plus.',
       },
-      { src: '/audio/pauvocodeur-simpleovercrossecho.mp3', title: '5. Avec écho', text: 'La dernière version, avec l\'écho que j\'ai écrit.' },
+      { src: '/audio/pauvocodeur-simpleovercrossecho.mp3', title: '5. Avec écho', text: 'La dernière version, avec l\'écho.' },
     ],
   },
 ];

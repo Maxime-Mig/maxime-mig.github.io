@@ -1,6 +1,5 @@
 ---
 import { Image } from 'astro:assets';
-import { Code } from 'astro:components';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Gallery from '../../components/Gallery.astro';
 import Icon from '../../components/Icon.astro';
@@ -42,7 +41,6 @@ const figureNumbers = new Map<string, number>();
 /** Texte du projet en HTML : gras, typographie, et [[id]] changé en lien vers la figure. */
 const text = (value: string): string =>
   rich(value).replace(/\[\[([a-z0-9-]+)\]\]/g, (_, id: string) => {
-    if (id === 'code') return '<a class="fig-ref" href="#code-title">l\'extrait de code</a>';
     const number = figureNumbers.get(id);
     if (!number) throw new Error(`Renvoi [[${id}]] sans image correspondante dans « ${project.slug} »`);
     return `<a class="fig-ref" href="#fig-${number}">figure&nbsp;${number}</a>`;
@@ -262,24 +260,6 @@ const jsonLd = [
         </section>
 
         {
-          project.code && (
-            <section class="block" aria-labelledby="code-title">
-              <h2 id="code-title">Un extrait du code</h2>
-              <p set:html={text(project.code.text)} />
-              <figure class="code-sample">
-                <figcaption class="code-file">
-                  <code>{project.code.file}</code>
-                  <a href={project.code.href} rel="noopener">
-                    Voir ces lignes sur GitHub<span class="visually-hidden"> (site externe)</span>
-                  </a>
-                </figcaption>
-                <Code code={project.code.content.trimEnd()} lang={project.code.lang} theme="github-dark-dimmed" />
-              </figure>
-            </section>
-          )
-        }
-
-        {
           project.next && (
             <section class="block" aria-labelledby="next-title">
               <h2 id="next-title">Et ensuite</h2>
@@ -298,7 +278,7 @@ const jsonLd = [
               <h2 id="tech-title">Détails techniques</h2>
               <ul class="list">
                 {project.technical.map((item) => (
-                  <li>{fr(item)}</li>
+                  <li set:html={text(item)} />
                 ))}
               </ul>
             </section>
@@ -469,35 +449,6 @@ const jsonLd = [
 
   .challenges p {
     margin: 0.3rem 0 0;
-  }
-
-  .code-sample {
-    margin: 1.25rem 0 0;
-  }
-
-  /* Nom du fichier au-dessus du bloc, et le lien vers les mêmes lignes sur GitHub. */
-  .code-file {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
-    margin: 0 0 0.6rem;
-    color: var(--ink);
-  }
-
-  .code-file code {
-    overflow-wrap: anywhere;
-  }
-
-  .code-sample :global(pre) {
-    margin: 0;
-    padding: 1.25rem 1.4rem;
-    border-radius: 18px;
-    font-size: 0.9rem;
-    line-height: 1.55;
-    /* Sans ligatures : « <= » reste écrit comme dans le fichier. */
-    font-variant-ligatures: none;
   }
 
   .tracks {
